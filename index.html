@@ -214,13 +214,6 @@
   .btn-secondary{background:var(--bg-warm); color:var(--ink); border:1px solid var(--line);}
   .add-name-link{background:none; border:none; color:var(--sage); font-weight:600; padding:6px 0; margin:4px 0 0; width:auto; cursor:pointer; font-size:14px;}
 
-  .confirm-bar{
-    display:none; align-items:center; gap:10px; background:var(--bg-warm);
-    border:1px solid var(--line); border-radius:9px; padding:10px 14px; margin-top:10px; font-size:14px;
-  }
-  .confirm-bar.open{display:flex;}
-  .confirm-bar button{width:auto; margin:0; padding:7px 14px; font-size:13.5px;}
-
   .toast{
     position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
     background:var(--ink); color:#fff; padding:11px 18px; border-radius:9px; font-size:14px;
@@ -338,12 +331,6 @@
           <input type="file" id="importFile" accept=".xlsx" style="display:none" onchange="importExcel(event)">
         </label>
         <button class="btn-ghost" onclick="openNamesModal()">Edit names</button>
-        <button class="btn-ghost" onclick="toggleResetConfirm(true)">Reset everything</button>
-      </div>
-      <div class="confirm-bar" id="resetConfirm">
-        <span>Clear all purchases, usage and balances for everyone?</span>
-        <button class="btn-secondary" onclick="toggleResetConfirm(false)">Cancel</button>
-        <button style="background:var(--brick); color:#fff;" onclick="doReset()">Yes, reset</button>
       </div>
     </div>
     <div class="tbl-wrap">
@@ -558,19 +545,6 @@ async function handleSharedUse(){
   }
 }
 
-async function doReset(){
-  toggleResetConfirm(false);
-  try{
-    const data = await apiPost({ action:'reset' });
-    if(data.error) throw new Error(data.error);
-    state = data;
-    renderAll();
-    showToast('Ledger reset for everyone.');
-  }catch(err){
-    showToast(err.message || 'Could not reset — check your connection.');
-  }
-}
-
 async function saveNames(){
   const inputs = document.querySelectorAll('#nameFields input');
   const names = Array.from(inputs).map(i=>i.value.trim()).filter(Boolean);
@@ -614,9 +588,6 @@ function renderSharedPeopleList(){
     </label>
   `).join('');
 }
-
-
-
 
 function computeSettlements() {
   const bal = computeBalances();
@@ -676,7 +647,6 @@ function computeSettlements() {
 
   return settlements;
 }
-  
 
 function netBalance(b) {
   return -b.used + b.settledOut - b.settledIn;
@@ -733,8 +703,6 @@ function renderBalances(){
     `;
   }).join('');
 }
-
-
 
 function computeBalances() {
   const balances = {};
@@ -861,8 +829,6 @@ function computeBalances() {
   return balances;
 }
 
-
-
 function renderSettlements(){
   const body = document.getElementById('settleBody');
   const settlements = computeSettlements();
@@ -974,9 +940,6 @@ function addNameField(value=''){
   row.innerHTML = `<input type="text" value="${value.replace(/"/g,'&quot;')}" placeholder="Name">
     <button onclick="this.parentElement.remove()" title="Remove">✕</button>`;
   wrap.appendChild(row);
-}
-function toggleResetConfirm(show){
-  document.getElementById('resetConfirm').classList.toggle('open', show);
 }
 document.getElementById('namesOverlay').addEventListener('click', function(e){
   if(e.target === this) closeNamesModal();
